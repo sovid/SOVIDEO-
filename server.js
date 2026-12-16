@@ -1,13 +1,16 @@
-
 const { addonBuilder, serveHTTP } = require("stremio-addon-sdk");
 const express = require("express");
 
 const manifest = require("./manifest.json");
 const builder = new addonBuilder(manifest);
 
-// Catalog filme si TV
+// Catalog filme
 builder.defineCatalogHandler(async ({ type, id }) => {
   if (id === "sovideo-filme" && type === "movie") {
+    return { metas: [] };
+  }
+
+  if (id === "sovideo-documentare" && type === "movie") {
     return { metas: [] };
   }
 

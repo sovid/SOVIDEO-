@@ -1,9 +1,9 @@
 
 {
   "id": "community.sovideo.film",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "SOVIDEO film",
-  "description": "Filme romanesti, internationale si televiziuni live",
+  "description": "Filme, seriale, emisiuni si TV live",
   "resources": [
     "catalog",
     "meta",
@@ -11,13 +11,24 @@
   ],
   "types": [
     "movie",
+    "series",
     "tv"
   ],
   "catalogs": [
     {
       "type": "movie",
       "id": "sovideo-voyo",
-      "name": "VOYO"
+      "name": "VOYO - Filme"
+    },
+    {
+      "type": "series",
+      "id": "sovideo-voyo-seriale",
+      "name": "VOYO - Seriale"
+    },
+    {
+      "type": "series",
+      "id": "sovideo-voyo-emisiuni",
+      "name": "VOYO - Emisiuni"
     },
     {
       "type": "movie",

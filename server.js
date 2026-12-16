@@ -33,6 +33,18 @@ builder.defineCatalogHandler(async ({ type, id }) => {
 
 // Informatii despre continut
 builder.defineMetaHandler(async ({ type, id }) => {
+  if (id === "sovideo_tv_1" && type === "tv") {
+    return {
+      meta: {
+        id: "sovideo_tv_1",
+        type: "tv",
+        name: "SOVIDEO TV LIVE 1",
+        poster: "https://placehold.co/300x450?text=SOVIDEO+TV",
+        description: "Transmisie TV live"
+      }
+    };
+  }
+
   return { meta: null };
 });
 

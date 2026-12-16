@@ -1,0 +1,26 @@
+
+{
+  "id": "community.sovideo.film",
+  "version": "1.0.0",
+  "name": "SOVIDEO film",
+  "description": "Filme romanesti, internationale si televiziuni live",
+  "resources": [
+    "catalog",
+    "meta",
+    "stream"
+  ],
+  "types": [
+    "movie",
+    "tv"
+  ],
+  "catalogs": [
+    {
+      "type": "movie",
+      "id": "sovideo-filme",
+      "name": "Filme SOVIDEO"
+    }
+  ],
+  "idPrefixes": [
+    "sovideo_"
+  ]
+}

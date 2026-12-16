@@ -66,7 +66,7 @@ builder.defineStreamHandler(async ({ type, id }) => {
       streams: [
         {
           title: "SOVIDEO TV HBO 1",
-          https://rundle.tv/proxy5.php?src=https://thor1.syndula001.cfd/h1/usergendx172s9rnd.m3u8
+          url: "https://rundle.tv/proxy5.php?src=https://thor1.syndula001.cfd/h1/usergendx172s9rnd.m3u8"
         }
       ]
     };
@@ -77,18 +77,11 @@ builder.defineStreamHandler(async ({ type, id }) => {
       streams: [
         {
           title: "SOVIDEO TV HBO 2",
-          https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/h2/usergendxn430rnd.m3u8
+          url: "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/h2/usergendxn430rnd.m3u8"
         }
       ]
     };
   }
 
   return { streams: [] };
-});
-
-const app = express();
-
-serveHTTP(builder.getInterface(), {
-  port: process.env.PORT || 7000,
-  app
 });

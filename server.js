@@ -82,6 +82,14 @@ builder.defineStreamHandler(async ({ type, id }) => {
       ]
     };
   }
+  return { streams: [] };
+});
 
+const app = express();
+
+serveHTTP(builder.getInterface(), {
+  port: process.env.PORT || 7000,
+  app
+});
   return { streams: [] };
 });

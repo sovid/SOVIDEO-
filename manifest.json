@@ -13,19 +13,22 @@
     "movie",
     "tv"
   ],
-  "catalogs": [
-    {
-      "type": "movie",
-      "id": "sovideo-filme",
-      "name": "Filme SOVIDEO"
-    },
-    {
-      "type": "tv",
-      "id": "sovideo-tv",
-      "name": "TV LIVE SOVIDEO"
-    }
-  ],
-  "idPrefixes": [
-    "sovideo_"
-  ]
-}
+
+"catalogs": [
+  {
+    "type": "movie",
+    "id": "sovideo-voyo",
+    "name": "VOYO"
+  },
+  {
+    "type": "movie",
+    "id": "sovideo-filme",
+    "name": "Filme SOVIDEO"
+  },
+  {
+    "type": "tv",
+    "id": "sovideo-tv",
+    "name": "TV LIVE SOVIDEO"
+  }
+],
+

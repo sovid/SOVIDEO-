@@ -91,5 +91,4 @@ serveHTTP(builder.getInterface(), {
   port: process.env.PORT || 7000,
   app
 });
-  return { streams: [] };
-});
+

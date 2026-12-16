@@ -3,24 +3,31 @@ const { addonBuilder, serveHTTP } = require("stremio-addon-sdk");
 const express = require("express");
 
 const manifest = require("./manifest.json");
-
 const builder = new addonBuilder(manifest);
 
-// Catalogul de filme
+// Catalog filme si televiziuni
 builder.defineCatalogHandler(async ({ type, id }) => {
-  if (type !== "movie" || id !== "sovideo-filme") {
-    return { metas: [] };
+  if (id === "sovideo-filme" && type === "movie") {
+    return {
+      metas: []
+    };
+  }
+
+  if (id === "sovideo-tv" && type === "tv") {
+    return {
+      metas: []
+    };
   }
 
   return { metas: [] };
 });
 
-// Informații despre filme și televiziuni
+// Informatii despre continut
 builder.defineMetaHandler(async ({ type, id }) => {
   return { meta: null };
 });
 
-// Surse video
+// Redare video
 builder.defineStreamHandler(async ({ type, id }) => {
   return { streams: [] };
 });

@@ -64,14 +64,16 @@ const hboChannels = [
     id: "sovideo_tv_1",
     type: "tv",
     name: "SOVIDEO TV HBO 1",
-    poster: "https://placehold.co/300x450?text=HBO+1",
+    poster: "https://placehold.co/800x450?text=HBO+1",
+posterShape: "landscape",
     description: "SOVIDEO TV HBO 1 - LIVE"
   },
   {
     id: "sovideo_tv_2",
     type: "tv",
     name: "SOVIDEO TV HBO 2",
-    poster: "https://placehold.co/300x450?text=HBO+2",
+    poster: "https://placehold.co/800x450?text=HBO+2",
+posterShape: "landscape",
     description: "SOVIDEO TV HBO 2 - LIVE"
   }
 ];
@@ -114,7 +116,8 @@ async function getChannels() {
         id: "sovideo_ron_" + channels.length,
         type: "tv",
         name: info.name,
-        poster: info.logo || "https://placehold.co/300x450?text=TV",
+        poster: info.logo || "https://placehold.co/800x450?text=TV",
+posterShape: "landscape",
         description: info.name + " - SOVIDEO TV LIVE",
         streamUrl: value
       });

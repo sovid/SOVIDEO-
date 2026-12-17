@@ -1,9 +1,57 @@
 
 const { addonBuilder, serveHTTP } = require("stremio-addon-sdk");
 const express = require("express");
-
+const tls = require("tls");
 const manifest = require("./manifest.json");
 const builder = new addonBuilder(manifest);
+
+function checkSSL(streamUrl) {
+  return new Promise((resolve) => {
+    try {
+      const parsed = new URL(streamUrl);
+
+      if (parsed.protocol !== "https:") {
+        console.log("[SSL] Flux fără HTTPS:", parsed.hostname);
+        return resolve();
+      }
+
+      const socket = tls.connect({
+        host: parsed.hostname,
+        port: 443,
+        servername: parsed.hostname,
+        rejectUnauthorized: true,
+        timeout: 5000
+      });
+
+      socket.on("secureConnect", () => {
+        console.log("[SSL OK]", parsed.hostname);
+        socket.end();
+        resolve();
+      });
+
+      socket.on("error", (error) => {
+        console.log(
+          "[SSL ERROR]",
+          parsed.hostname,
+          error.code,
+          error.message
+        );
+        resolve();
+      });
+
+      socket.on("timeout", () => {
+        console.log("[SSL TIMEOUT]", parsed.hostname);
+        socket.destroy();
+        resolve();
+      });
+
+    } catch (error) {
+      console.log("[SSL CHECK ERROR]", error.message);
+      resolve();
+    }
+  });
+}
+
 
 const PLAYLIST_URL =
   "https://iptv-org.github.io/iptv/languages/ron.m3u";
@@ -161,14 +209,16 @@ builder.defineStreamHandler(async ({ type, id }) => {
       const channels = await getChannels();
       const channel = channels.find(item => item.id === id);
 
-      if (channel) {
-        return {
-          streams: [{
-            title: channel.name,
-            url: channel.streamUrl
-          }]
-        };
-      }
+     if (channel) {
+  checkSSL(channel.streamUrl);
+
+  return {
+    streams: [{
+      title: channel.name,
+      url: channel.streamUrl
+    }]
+  };
+}
     } catch (error) {
       console.error("IPTV stream:", error.message);
     }

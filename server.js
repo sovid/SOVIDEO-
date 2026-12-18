@@ -5,8 +5,11 @@ const manifest = require("./manifest.json");
 const builder = new addonBuilder(manifest);
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_HANDLE = "@FILMUL_TAU";
+const ARTE_YOUTUBE_HANDLE = "@artetvdocumentare";
 let youtubeVideosCache = [];
 let youtubeCacheTime = 0;
+let arteVideosCache = [];
+let arteCacheTime = 0;
 const PLAYLIST_URL =
   "https://iptv-org.github.io/iptv/languages/ron.m3u";
 
@@ -165,6 +168,85 @@ async function getYouTubeVideos() {
 
   return videos;
 }
+async function getArteYouTubeVideos() {
+  if (
+    Date.now() - arteCacheTime < 30 * 60 * 1000 &&
+    arteVideosCache.length > 0
+  ) {
+    return arteVideosCache;
+  }
+
+  if (!YOUTUBE_API_KEY) {
+    throw new Error("Lipsește YOUTUBE_API_KEY");
+  }
+
+  const base = "https://www.googleapis.com/youtube/v3/";
+
+  const channelResponse = await fetch(
+    base + "channels?part=contentDetails&forHandle=" +
+    encodeURIComponent(ARTE_YOUTUBE_HANDLE) +
+    "&key=" + YOUTUBE_API_KEY
+  );
+
+  const channelData = await channelResponse.json();
+
+  if (!channelResponse.ok || !channelData.items?.length) {
+    throw new Error("Canalul ARTE nu a fost găsit");
+  }
+
+  const uploadsId =
+    channelData.items[0].contentDetails.relatedPlaylists.uploads;
+
+  let pageToken = "";
+  const videos = [];
+
+  do {
+    const url = new URL(base + "playlistItems");
+    url.searchParams.set("part", "snippet");
+    url.searchParams.set("playlistId", uploadsId);
+    url.searchParams.set("maxResults", "50");
+    url.searchParams.set("key", YOUTUBE_API_KEY);
+
+    if (pageToken) {
+      url.searchParams.set("pageToken", pageToken);
+    }
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Eroare YouTube API ARTE");
+    }
+
+    for (const item of data.items || []) {
+      const video = item.snippet;
+      const videoId = video.resourceId?.videoId;
+
+      if (!videoId) continue;
+
+      videos.push({
+        id: "sovideo_arte_yt_" + videoId,
+        type: "movie",
+        name: video.title,
+        poster:
+          video.thumbnails?.high?.url ||
+          video.thumbnails?.medium?.url ||
+          video.thumbnails?.default?.url,
+        posterShape: "landscape",
+        description: video.description || "",
+        releaseInfo: video.publishedAt?.slice(0, 10)
+      });
+    }
+
+    pageToken = data.nextPageToken || "";
+
+  } while (pageToken);
+
+  arteVideosCache = videos;
+  arteCacheTime = Date.now();
+
+  return videos;
+}
 // Catalog TV
 builder.defineCatalogHandler(async ({ type, id }) => {
     if (type === "movie" && id === "sovideo-filme") {
@@ -176,6 +258,32 @@ builder.defineCatalogHandler(async ({ type, id }) => {
       return { metas: [] };
     }
   }
+if (type === "movie" && id === "sovideo-documentare") {
+  const manualArteVideos = [
+    {
+      id: "sovideo_arte_120877_006_A",
+      type: "movie",
+      name: "Salvatorii locurilor uitate din România",
+      description: "Documentar ARTE despre patrimoniul cultural abandonat al României. Audio în română.",
+      posterShape: "landscape"
+    },
+    {
+      id: "sovideo_arte_120880_012_A",
+      type: "movie",
+      name: "Diaspora română: dorul de casă sau de ducă?",
+      description: "Documentar ARTE despre românii plecați la muncă în străinătate. Audio în română.",
+      posterShape: "landscape"
+    }
+  ];
+
+  try {
+    const arteVideos = await getArteYouTubeVideos();
+    return { metas: [...manualArteVideos, ...arteVideos] };
+  } catch (error) {
+    console.error("ARTE catalog:", error.message);
+    return { metas: manualArteVideos };
+  }
+}
   if (type === "tv" && id === "sovideo-tv") {
     let channels = [];
 
@@ -212,6 +320,60 @@ builder.defineMetaHandler(async ({ type, id }) => {
 
     return { meta: null };
   }
+  if (type === "movie" && id.startsWith("sovideo_arte_yt_")) {
+  try {
+    const videos = await getArteYouTubeVideos();
+    const video = videos.find(item => item.id === id);
+
+    if (video) {
+      return { meta: video };
+    }
+  } catch (error) {
+    console.error("ARTE YouTube meta:", error.message);
+  }
+
+  return { meta: null };
+}
+  if (type === "movie" && id === "sovideo_arte_120877_006_A") {
+  return {
+    meta: {
+      id: id,
+      type: "movie",
+      name: "Salvatorii locurilor uitate din România",
+      description: "Documentar ARTE. Audio în română.",
+      posterShape: "landscape"
+    }
+  };
+}
+
+if (type === "movie" && id === "sovideo_arte_120880_012_A") {
+  return {
+    meta: {
+      id: id,
+      type: "movie",
+      name: "Diaspora română: dorul de casă sau de ducă?",
+      description: "Documentar ARTE. Audio în română.",
+      posterShape: "landscape"
+    }
+  };
+}
+  if (type === "movie" && id === "sovideo_arte_120877_006_A") {
+  return {
+    streams: [{
+      title: "Deschide pe ARTE.tv",
+      externalUrl: "https://www.arte.tv/ro/videos/120877-006-A/arte-regards/"
+    }]
+  };
+}
+
+if (type === "movie" && id === "sovideo_arte_120880_012_A") {
+  return {
+    streams: [{
+      title: "Deschide pe ARTE.tv",
+      externalUrl: "https://www.arte.tv/ro/videos/120880-012-A/arte-regards/"
+    }]
+  };
+}
   if (type !== "tv") {
     return { meta: null };
   }
@@ -257,6 +419,22 @@ builder.defineStreamHandler(async ({ type, id }) => {
       ]
     };
   }
+  if (type === "movie" && id.startsWith("sovideo_arte_yt_")) {
+  const videoId = id.replace("sovideo_arte_yt_", "");
+
+  return {
+    streams: [
+      {
+        title: "Player integrat Stremio",
+        ytId: videoId
+      },
+      {
+        title: "Player extern YouTube",
+        externalUrl: "https://www.youtube.com/watch?v=" + videoId
+      }
+    ]
+  };
+}
   if (type !== "tv") {
     return { streams: [] };
   }

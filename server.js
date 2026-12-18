@@ -3,7 +3,10 @@ const { addonBuilder, serveHTTP } = require("stremio-addon-sdk");
 const express = require("express");
 const manifest = require("./manifest.json");
 const builder = new addonBuilder(manifest);
-
+const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
+const YOUTUBE_HANDLE = "@FILMUL_TAU";
+let youtubeVideosCache = [];
+let youtubeCacheTime = 0;
 const PLAYLIST_URL =
   "https://iptv-org.github.io/iptv/languages/ron.m3u";
 
@@ -83,8 +86,96 @@ posterShape: "landscape",
   return channels;
 }
 
+async function getYouTubeVideos() {
+  if (
+    Date.now() - youtubeCacheTime < 30 * 60 * 1000 &&
+    youtubeVideosCache.length > 0
+  ) {
+    return youtubeVideosCache;
+  }
+
+  if (!YOUTUBE_API_KEY) {
+    throw new Error("Lipsește YOUTUBE_API_KEY");
+  }
+
+  const base = "https://www.googleapis.com/youtube/v3/";
+
+  const channelResponse = await fetch(
+    base + "channels?part=contentDetails&forHandle=" +
+    encodeURIComponent(YOUTUBE_HANDLE) +
+    "&key=" + YOUTUBE_API_KEY
+  );
+
+  const channelData = await channelResponse.json();
+
+  if (!channelResponse.ok || !channelData.items?.length) {
+    throw new Error("Canalul YouTube nu a fost găsit");
+  }
+
+  const uploadsId =
+    channelData.items[0].contentDetails.relatedPlaylists.uploads;
+
+  let pageToken = "";
+  const videos = [];
+
+  do {
+    const url = new URL(base + "playlistItems");
+    url.searchParams.set("part", "snippet");
+    url.searchParams.set("playlistId", uploadsId);
+    url.searchParams.set("maxResults", "50");
+    url.searchParams.set("key", YOUTUBE_API_KEY);
+
+    if (pageToken) {
+      url.searchParams.set("pageToken", pageToken);
+    }
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Eroare YouTube API");
+    }
+
+    for (const item of data.items || []) {
+      const video = item.snippet;
+      const videoId = video.resourceId?.videoId;
+
+      if (!videoId) continue;
+
+      videos.push({
+        id: "sovideo_yt_" + videoId,
+        type: "movie",
+        name: video.title,
+        poster:
+          video.thumbnails?.high?.url ||
+          video.thumbnails?.medium?.url ||
+          video.thumbnails?.default?.url,
+        posterShape: "landscape",
+        description: video.description || "",
+        releaseInfo: video.publishedAt?.slice(0, 10)
+      });
+    }
+
+    pageToken = data.nextPageToken || "";
+
+  } while (pageToken);
+
+  youtubeVideosCache = videos;
+  youtubeCacheTime = Date.now();
+
+  return videos;
+}
 // Catalog TV
 builder.defineCatalogHandler(async ({ type, id }) => {
+    if (type === "movie" && id === "sovideo-filme") {
+    try {
+      const videos = await getYouTubeVideos();
+      return { metas: videos };
+    } catch (error) {
+      console.error("YouTube catalog:", error.message);
+      return { metas: [] };
+    }
+  }
   if (type === "tv" && id === "sovideo-tv") {
     let channels = [];
 
@@ -107,6 +198,20 @@ builder.defineCatalogHandler(async ({ type, id }) => {
 
 // Informatii canale
 builder.defineMetaHandler(async ({ type, id }) => {
+    if (type === "movie" && id.startsWith("sovideo_yt_")) {
+    try {
+      const videos = await getYouTubeVideos();
+      const video = videos.find(item => item.id === id);
+
+      if (video) {
+        return { meta: video };
+      }
+    } catch (error) {
+      console.error("YouTube meta:", error.message);
+    }
+
+    return { meta: null };
+  }
   if (type !== "tv") {
     return { meta: null };
   }
@@ -136,6 +241,16 @@ builder.defineMetaHandler(async ({ type, id }) => {
 
 // Surse de redare
 builder.defineStreamHandler(async ({ type, id }) => {
+    if (type === "movie" && id.startsWith("sovideo_yt_")) {
+    const videoId = id.replace("sovideo_yt_", "");
+
+    return {
+      streams: [{
+        title: "Deschide pe YouTube",
+        externalUrl: "https://www.youtube.com/watch?v=" + videoId
+      }]
+    };
+  }
   if (type !== "tv") {
     return { streams: [] };
   }

@@ -241,14 +241,20 @@ builder.defineMetaHandler(async ({ type, id }) => {
 
 // Surse de redare
 builder.defineStreamHandler(async ({ type, id }) => {
-    if (type === "movie" && id.startsWith("sovideo_yt_")) {
+     if (type === "movie" && id.startsWith("sovideo_yt_")) {
     const videoId = id.replace("sovideo_yt_", "");
 
     return {
-      streams: [{
-        title: "Deschide pe YouTube",
-        externalUrl: "https://www.youtube.com/watch?v=" + videoId
-      }]
+      streams: [
+        {
+          title: "Player integrat Stremio",
+          ytId: videoId
+        },
+        {
+          title: "Player extern YouTube",
+          externalUrl: "https://www.youtube.com/watch?v=" + videoId
+        }
+      ]
     };
   }
   if (type !== "tv") {

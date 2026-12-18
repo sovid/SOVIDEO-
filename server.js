@@ -259,29 +259,12 @@ builder.defineCatalogHandler(async ({ type, id }) => {
     }
   }
 if (type === "movie" && id === "sovideo-documentare") {
-  const manualArteVideos = [
-    {
-      id: "sovideo_arte_120877_006_A",
-      type: "movie",
-      name: "Salvatorii locurilor uitate din România",
-      description: "Documentar ARTE despre patrimoniul cultural abandonat al României. Audio în română.",
-      posterShape: "landscape"
-    },
-    {
-      id: "sovideo_arte_120880_012_A",
-      type: "movie",
-      name: "Diaspora română: dorul de casă sau de ducă?",
-      description: "Documentar ARTE despre românii plecați la muncă în străinătate. Audio în română.",
-      posterShape: "landscape"
-    }
-  ];
-
   try {
     const arteVideos = await getArteYouTubeVideos();
-    return { metas: [...manualArteVideos, ...arteVideos] };
+    return { metas: arteVideos };
   } catch (error) {
     console.error("ARTE catalog:", error.message);
-    return { metas: manualArteVideos };
+    return { metas: [] };
   }
 }
   if (type === "tv" && id === "sovideo-tv") {
